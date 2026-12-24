@@ -1,0 +1,32 @@
+name: Sincronizar Parrilla IPTV
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  construir-lista:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ejecutar curaduría de canales
+        run: python motor_curaduria_iptv.py
+
+      - name: Guardar lista M3U actualizada
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add senales_unificadas_latam.m3u
+          git commit -m "Actualización automática de parrilla M3U" || exit 0
+          git push
